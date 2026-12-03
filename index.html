@@ -145,7 +145,7 @@ h3{font-size:20px;color:#ffe58a}
 .story-kicker{color:#91d7cb;font-size:14px;letter-spacing:2px;font-weight:800}.story-panel h2{margin:12px 0 18px}.story-copy{color:#e4eee4;font-size:20px;line-height:1.9;min-height:152px}.story-copy strong{color:#ffe49b}.story-actions{display:flex;justify-content:space-between;align-items:center;margin-top:22px}.story-progress{font-size:13px;color:#a9c5b9}
 .guide-cards{display:grid;grid-template-columns:1fr 1fr;gap:16px}.guide-card{padding:16px;background:#122a30;border:1px solid #567d78;border-radius:6px}.guide-card h3{font-size:19px;color:#ffe49b}.guide-card p{font-size:15px;line-height:1.6;color:#d7e7dc;margin-top:8px}.guide-picture{height:130px;margin-top:12px;display:flex;align-items:center;justify-content:center;gap:17px;background:#203d42;border-radius:5px}.guide-picture svg{width:210px;height:110px}.guide-keys{display:grid;grid-template-columns:repeat(3,34px);gap:4px}.guide-key{height:32px;display:flex;align-items:center;justify-content:center;border:1px solid #91b2a8;border-bottom-width:3px;background:#385b5a;border-radius:4px;font-size:16px;font-weight:bold;color:#fff}.guide-key.empty{visibility:hidden}.guide-touch{font-size:42px;line-height:1;color:#a6e5d4}.guide-pic-label{font-size:12px;color:#a9cfc4}.guide-picture .guide-actors{width:210px;height:110px}
 /* Phone orientation notice stays readable outside the scaled game canvas. */
-.orientation-notice[hidden],.mobile-pause[hidden]{display:none!important}
+.orientation-notice[hidden],.mobile-pause[hidden],.mobile-dash[hidden]{display:none!important}
 .orientation-notice{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:max(24px,env(safe-area-inset-top,0px)) max(24px,env(safe-area-inset-right,0px)) max(24px,env(safe-area-inset-bottom,0px)) max(24px,env(safe-area-inset-left,0px));background:radial-gradient(ellipse at 50% 35%,#29474b,#111e24 72%);overflow:auto;touch-action:manipulation}
 .orientation-card{width:min(100%,360px);text-align:center;padding:30px 24px 24px;background:linear-gradient(155deg,#293e42,#172a30);border:2px solid #587c78;border-radius:16px;box-shadow:0 18px 50px #0007,inset 0 1px #d2ece438}
 .orientation-icon{display:block;width:136px;height:136px;margin:0 auto 12px;filter:drop-shadow(0 7px 12px #0004)}
@@ -156,10 +156,11 @@ h3{font-size:20px;color:#ffe58a}
 .orientation-card button{min-height:48px;margin-top:24px;padding:10px 26px;font-family:inherit;font-size:16px;font-weight:700;color:#f2f7ef;background:#426a68;border:2px solid #83aca1;border-radius:8px;cursor:pointer}
 .orientation-card button:focus-visible,.mobile-pause:focus-visible{outline:3px solid #ffe39a;outline-offset:3px}
 .mobile-pause{position:absolute;right:12px;bottom:12px;z-index:4;min-width:48px;min-height:48px;padding:5px 8px;color:#eef8ed;background:#172b31df;border:2px solid #8baea2;border-radius:9px;font:700 13px "Microsoft YaHei",sans-serif;cursor:pointer;touch-action:manipulation}
-@media (hover:hover) and (pointer:fine){.mobile-pause{display:none}}
+.mobile-dash{position:absolute;right:14px;bottom:78px;z-index:4;width:66px;height:66px;border:2px solid #a4d7e0;border-radius:50%;background:linear-gradient(145deg,#516c88ed,#1d2d40ed);color:#f1fbff;font:700 15px "Microsoft YaHei",sans-serif;box-shadow:0 2px 9px #0009;touch-action:manipulation;cursor:pointer}.mobile-dash:disabled{opacity:.58}.mobile-dash:focus-visible{outline:3px solid #ffe39a;outline-offset:3px}
+@media (hover:hover) and (pointer:fine){.mobile-pause,.mobile-dash{display:none}}
 @media (max-height:530px) and (orientation:portrait){.orientation-card{padding:16px 20px}.orientation-icon{width:90px;height:90px;margin-bottom:5px}.orientation-card h2{margin:5px 0}.orientation-card button{margin-top:12px}}
 </style></head><body>
-<div id="game-area"><div id="stage"><canvas id="cv" width="1280" height="720"></canvas><div id="ui"></div></div><button id="mobile-pause" class="mobile-pause" type="button" aria-label="暂停游戏" hidden>Ⅱ<br>暂停</button></div>
+<div id="game-area"><div id="stage"><canvas id="cv" width="1280" height="720"></canvas><div id="ui"></div></div><button id="mobile-pause" class="mobile-pause" type="button" aria-label="暂停游戏" hidden>Ⅱ<br>暂停</button><button id="mobile-dash" class="mobile-dash" type="button" aria-label="闪避位移" hidden>闪避</button></div>
 <div id="orientation-notice" class="orientation-notice" role="dialog" aria-modal="true" aria-labelledby="orientation-title" aria-describedby="orientation-copy" hidden>
  <div class="orientation-card">
   <svg class="orientation-icon" viewBox="0 0 136 136" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -187,7 +188,7 @@ const VOX=(()=>{
   const cells=new Map();
   const box=(x1,y1,z1,x2,y2,z2,c,p=0)=>{for(let x=x1;x<=x2;x++)for(let y=y1;y<=y2;y++)for(let z=z1;z<=z2;z++)cells.set(`${x},${y},${z}`,[x,y,z,c,p]);};
   build(box);details(name,box);let H=0,R=0,bytes='';for(const [x,y,z,c,p] of cells.values()){H=Math.max(H,y+1);R=Math.max(R,Math.abs(x)+1,Math.abs(z)+1);bytes+=String.fromCharCode(x+128,y,z+128,c,p)}
-  out[name]={H,R,n:cells.size,d:btoa(bytes),pal:pal.map(x=>{const v=parseInt(x,16);return `${v>>16},${v>>8&255},${v&255}`}).join(';'),pv:['swat','nvg','merc','bio','trader'].includes(name)?{ll:[-2,12,0],lr:[2,12,0],la:[-6,23,0],ra:[6,23,0]}:{ll:[-2,10,0],lr:[2,10,0]}};
+  out[name]={H,R,n:cells.size,d:btoa(bytes),pal:pal.map(x=>{const v=parseInt(x,16);return `${v>>16},${v>>8&255},${v&255}`}).join(';'),pv:['swat','nvg','merc','bio','trader','shadow'].includes(name)?{ll:[-2,12,0],lr:[2,12,0],la:[-6,23,0],ra:[6,23,0]}:{ll:[-2,10,0],lr:[2,10,0]}};
  }
  // Fine equipment seams, buckles and creature markings are additional physical voxels,
  // so the same details remain visible in the world from multiple directions.
@@ -322,6 +323,17 @@ const VOX=(()=>{
    b(2,5,2,4,7,2,1,2);b(3,6,2,4,6,2,9,2);
    b(-4,2,2,-2,2,2,9,1);b(2,2,2,4,2,2,12,2);
 
+  }else if(kind==='shadow'){
+   // Lightweight assassin: dark hood, human eyes, face covering and split cloak.
+   b(-4,30,-4,3,32,3,2);b(-4,27,-4,-4,31,2,2);b(3,27,-4,3,31,2,2);
+   b(-3,29,3,2,30,3,2);b(-4,24,4,3,26,4,3);b(-3,26,4,2,26,4,1);
+   b(-3,22,2,2,23,2,1);b(-4,19,2,-3,22,2,2);b(2,19,2,3,22,2,2);
+   b(-2,18,2,1,21,2,3);b(-3,16,3,2,16,3,12);b(-1,16,4,0,16,4,4);
+   b(-4,13,-4,3,22,-3,3);b(-3,8,-4,-1,12,-3,3,1);b(1,8,-4,3,12,-3,3,2);
+   b(-7,19,2,-5,21,2,1,3);b(4,19,2,6,21,2,1,4);
+   b(-8,12,2,-5,14,2,2,3);b(4,12,2,7,14,2,2,4);
+   b(-4,5,2,-1,6,2,1,1);b(1,5,2,4,6,2,1,2);
+   b(-3,27,3,-3,27,3,6);b(2,27,3,2,27,3,6);
   }else if(kind==='trader'){
    // A weathered wasteland trader, not a hooded fantasy villager: broad felt hat,
    // olive scarf, brown travelling coat, cross-body strap and small hip satchel.
@@ -348,6 +360,7 @@ const VOX=(()=>{
  human('nvg',['465c4a','71836b','28372e','384d3d','8fc96b','d9a487','ad7b67','48362f','354039','a3ac8c','657562','eab799','617761','91a184'],'nvg');
  human('merc',['77614d','9a7f63','392f29','75433b','d4b778','c58a6d','98624e','4c352b','332b28','bca78e','a18a68','d9a083','806a55','ba9b7c','c63b32','ff7651','f6cb63','d4b899','e7ceb0','aa8a70'],'merc');
  human('bio',['3d5143','6d8065','273833','425543','a9e46a','879f75','5e785b','303b32','25382d','d1d9b0','7a9a68','b0c398','526c49','9aac82'],'bio');
+ human('shadow',['303a49','56687b','1c2430','37405a','80c8cd','d5a48c','aa776d','2b252b','252e38','a2bdc5','536171','e4b69f','71849a','708d9a'],'shadow');
  human('trader',['735a40','a28963','382f29','5c4937','c9a562','d3a081','a9765f','3c332e','253541','a4bfbb','8a4933','efbd9d','b98e65','6e7d5c','e3cf9e','8c9870'],'trader');
  model('swarm',['52682e','88a948','cee87c','a73d32'],b=>{b(-3,2,-3,2,5,2,0);b(-2,5,-2,1,6,1,1);b(-3,3,3,-2,4,3,2);b(1,3,3,2,4,3,2);b(-5,0,-2,-3,1,-1,0);b(3,0,-2,5,1,-1,0);b(-5,0,1,-3,1,2,0);b(3,0,1,5,1,2,0)});
  model('crawler',['485f35','7eaa4e','c4e875','a54739'],b=>{b(-5,3,-4,4,9,4,0);b(-4,8,-3,3,10,2,1);b(-4,5,5,-2,7,5,2);b(1,5,5,3,7,5,2);b(-7,0,-3,-5,3,-1,0);b(4,0,-3,6,3,-1,0);b(-7,0,2,-5,3,4,0);b(4,0,2,6,3,4,0);b(-1,4,5,0,5,6,3)});
@@ -389,7 +402,7 @@ const VOX=(()=>{
 /* PIXEL_BROTHERS_FEEDBACK_PATCH_V1 */
 'use strict';
 const $=s=>document.querySelector(s);
-const cv=$('#cv'),cx=cv.getContext('2d'),UI=$('#ui'),stage=$('#stage'),gameArea=$('#game-area'),orientationNotice=$('#orientation-notice'),mobilePause=$('#mobile-pause');
+const cv=$('#cv'),cx=cv.getContext('2d'),UI=$('#ui'),stage=$('#stage'),gameArea=$('#game-area'),orientationNotice=$('#orientation-notice'),mobilePause=$('#mobile-pause'),mobileDash=$('#mobile-dash');
 const W=1280,H=720,AR={x:0,y:0,w:2560,h:1280};
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,fmt=n=>Math.round(n*10)/10;
@@ -491,7 +504,7 @@ const ITEMS=[
 ['titan','动力装甲核心',2,62,{maxHp:10,regen:2,speed:-6},'核'],['chip','超频芯片',2,60,{dmg:14,maxHp:-2},'频'],['ghost','光学迷彩',2,58,{dodge:10,speed:8},'迷'],['safe','军需保险箱',2,58,{harvest:20,luck:10},'金'],
 ['reactor','微型反应堆',3,105,{dmg:18,atkspd:15,maxHp:-3},'堆'],['aegis','力场发生器',3,105,{armor:6,maxHp:12,lifesteal:5},'盾'],
 ['contract','补给契约',1,46,{},'契',{kind:'waveGold',value:6,desc:'每波胜利时，基础波次奖励材料额外增加 6%，重复购买可叠加。'}],
-['hunter','猎杀勋章',1,52,{},'猎',{kind:'killHealth',value:1,step:25,desc:'获得后每击败 25 名敌人，最大生命永久增加 1 点，重复购买可叠加。'}],
+['hunter','猎杀勋章',1,52,{},'猎',{kind:'killHealth',value:1,step:50,desc:'获得后每击败 50 名敌人，最大生命永久增加 1 点，重复购买可叠加。'}],
 ['optics','精密芯片',0,19,{crit:5,critDmg:10,range:12},'瞄'],['shockplate','缓冲护肩',0,19,{armor:2,speed:-2},'肩'],
 ['actuator','轻量伺服',1,34,{speed:9,atkspd:6},'速'],['battery','战术电池',1,34,{dmg:7,luck:4},'电'],
 ['treads','钢铁踏板',2,62,{armor:4,maxHp:6,speed:-4},'履'],['radiator','过载散热器',2,60,{atkspd:12,crit:5,regen:-1},'散'],
@@ -508,10 +521,11 @@ const ITEMS=[
 const IT={};ITEMS.forEach(i=>IT[i.id]=i);
 const HEROES=[
  {id:'swat',n:'防爆特警',vox:'swat',role:'近战突击 / 重装防护',d:'身着重型防护装备，在敌群中强行开辟通路。生命和护甲更高，移动稍慢。',trait:'破门先锋',traitDesc:'近战武器造成的伤害提高 25%。',st:{armor:5,maxHp:4,speed:-5},allowed:['近战'],w:['hammer','knife','blade','boomerang']},
- {id:'nvg',n:'狙击精英',vox:'nvg',role:'精确射手 / 灵活侦察',d:'夜视目镜与轻型装备令她擅长边移动边瞄准，凭借精准射击解决威胁。',trait:'精准锁定',traitDesc:'远程武器暴击率提高 8 个百分点，远程武器伤害提高 10%。',limitation:'生命再生间隔翻倍。',st:{speed:8,dodge:4},allowed:['远程'],w:['m200','usp','laser']},
+ {id:'nvg',n:'狙击精英',vox:'nvg',role:'精确射手 / 灵活侦察',d:'夜视目镜与轻型装备令她擅长边移动边瞄准，凭借精准射击解决威胁。',trait:'精准锁定',traitDesc:'远程武器暴击率 +8%，超过 100% 的暴击率等量转换为暴击伤害。',limitation:'生命再生间隔翻倍。',st:{speed:8,dodge:4},allowed:['远程'],w:['m200','usp','laser']},
  {id:'merc',n:'爆破投手',vox:'merc',role:'战术爆破 / 工程支援',d:'经验丰富的战场老兵，善用投掷弹药和自动炮台压制敌群。',trait:'爆破老兵',traitDesc:'投掷武器造成的伤害提高 25%。',st:{atkspd:10,dmg:5,armor:-1},allowed:['投掷','工程'],w:['gren','fire','turret']},
  {id:'bio',n:'生化士兵',vox:'bio',role:'近战突击 / 持续生存',d:'生化感染侵蚀了身体，依靠近战与自愈能力顽强生存。',trait:'适应性再生',traitDesc:'每波胜利结算时，当前生命再生与生命吸取各增加 10%。',st:{regen:2,lifesteal:3,maxHp:5},allowed:['近战'],w:['knife','blade','axe','boomerang']},
- {id:'trader',n:'流浪商人',vox:'trader',role:'灵活交易 / 多样装备',d:'行走于封锁区之间的旅人，擅长搜集物资并以更低的价格筹备补给。',trait:'精明交易',traitDesc:'商店所有武器和道具价格降低 20%。',limitation:'最多持有 4 件武器',weaponLimit:4,st:{harvest:8,luck:4},allowed:['近战','远程','投掷','工程'],w:['knife','usp','gren','boomerang']}];
+ {id:'trader',n:'流浪商人',vox:'trader',role:'灵活交易 / 多样装备',d:'行走于封锁区之间的旅人，擅长搜集物资并以更低的价格筹备补给。',trait:'精明交易',traitDesc:'商店所有武器和道具价格降低 20%。',limitation:'最多持有 4 件武器',weaponLimit:4,st:{harvest:8,luck:4},allowed:['近战','远程','投掷','工程'],w:['knife','usp','gren','boomerang']},
+ {id:'shadow',n:'影子刺客',vox:'shadow',role:'近战游击 / 闪避突袭',d:'曾执行隐秘任务的特工，擅长穿梭敌群，抓住空隙发动突袭。',trait:'暗影步',traitDesc:'闪避率上限 +10%。按空格或点击闪避位移并短暂无敌，冷却 3 秒。',limitation:'最大生命上限为 30',maxHpCap:30,dodgeCap:80,st:{dodge:10},allowed:['近战'],w:['knife','blade','boomerang']}];
 const ED={
 swarm:{vox:'swarm',nm:'虫群',hp:3,sp:128,dmg:1,r:11,beh:'chase',wt:3,from:1,col:'#b6d94a'},
 crawler:{vox:'crawler',nm:'爬行体',hp:8,sp:80,dmg:1,r:17,beh:'chase',wt:5,from:1,col:'#b6d94a'},
@@ -555,7 +569,7 @@ function renderVox(m,yaw,u,ang,pitch=PITCH){
   for(let f=0;f<5;f++){if(!(e&(1<<f))||!fv[f])continue;const col=vcol(m,ci,fs[f]*(.985+.03*hs)),cn=FACES[f].c;
    g.beginPath();g.moveTo(ax+sx[i]+ox[cn[0]],ay+sy[i]+oy[cn[0]]);for(let k=1;k<4;k++)g.lineTo(ax+sx[i]+ox[cn[k]],ay+sy[i]+oy[cn[k]]);g.closePath();g.fillStyle=col;g.strokeStyle=col;g.fill();g.stroke()}}
  return{c,ax,ay,w:Wd,h:Hh}}
-const VU={swat:2.9,nvg:2.9,merc:2.9,bio:2.8,trader:2.9,swarm:1.1,crawler:1.5,flyer:2.4,charger:1.9,brute:2.3,sentry:2.3,shooter:2.8,elite:2.4,boss:3.4,container:2.2,barrier:2.6,wreck:2.5,hedgehog:2.3,ammo:3,drum:3,lamp:2,canister:3,turret:3.2,tsm:1.9};
+const VU={swat:2.9,nvg:2.9,merc:2.9,bio:2.8,trader:2.9,shadow:2.9,swarm:1.1,crawler:1.5,flyer:2.4,charger:1.9,brute:2.3,sentry:2.3,shooter:2.8,elite:2.4,boss:3.4,container:2.2,barrier:2.6,wreck:2.5,hedgehog:2.3,ammo:3,drum:3,lamp:2,canister:3,turret:3.2,tsm:1.9};
 const NF=6,WA=.62;
 function yawIdx(a){let i=Math.round((Math.PI/2-a)/(Math.PI/4))%8;if(i<0)i+=8;return i}
 function heroYaw(a){return ((Math.round((Math.PI/2-a)/(Math.PI/16))%32+32)%32)/4}
@@ -762,29 +776,33 @@ const persist=()=>{try{localStorage.setItem('vb_save',JSON.stringify(save));retu
 function heroBest(h){const value=save.heroBest&&(h.id==='bio'?Math.max(save.heroBest.bio||0,save.heroBest.sf07||0):save.heroBest[h.id]);return Number.isFinite(value)&&value>0?Math.floor(value):0}
 function recordHeroWave(){if(!hero)return;const best=heroBest(hero);if(wave>best){if(!save.heroBest||typeof save.heroBest!=='object')save.heroBest={};save.heroBest[hero.id]=wave;persist()}}
 const heroRank=n=>n>=50?'rank-50':n>=30?'rank-30':n>=20?'rank-20':n>=10?'rank-10':'';
-const maxHp=()=>Math.max(1,10+P.st.maxHp);
+const maxHp=()=>Math.min(hero?.maxHpCap??Infinity,Math.max(1,10+P.st.maxHp));
+const dodgeCap=(h=hero)=>h?.dodgeCap??70;
 // The penalty halves actual healing per second, not the displayed base stat.
 const regenInterval=(value,h)=>value>0?5/(1+(value-1)/2.25)*(h&&h.id==='nvg'?2:1):Infinity;
 // Positive armor reaches the 70% mitigation cap at 140; negative armor retains its existing vulnerability curve.
 const armorDamageReduction=a=>a>=0?Math.min(.7,a/(a+60)):a/(15-a);
-const addSt=(o,m)=>{for(const k in o)P.st[k]+=o[k]*(m||1)};
+const addSt=(o,m)=>{for(const k in o)P.st[k]+=o[k]*(m||1);P.hp=Math.min(P.hp,maxHp())};
 function newRun(h,wid){hero=h;const st={};STATS.forEach(a=>st[a[0]]=0);for(const k in h.st)st[k]+=h.st[k];
  P={x:AR.x+AR.w/2,y:AR.y+AR.h/2,r:14,hp:10+st.maxHp,xp:0,lvl:1,gold:30,st,weapons:[{id:wid,tier:0,cd:.3,ang:0,sw:0}],items:{},crates:[],growth:{contractGold:0,hunterHp:0,partial:false},damageBy:{},damagePartial:false,perks:{waveGoldPct:0,killHp:0,nextKillAt:0},lastWaveReward:'',inv:0,fl:0,face:1,fa:Math.PI/2,ph:0,mv:0,regenT:0,lastLife:0};
  wave=1;kills=0;dmgDealt=0;runT=0;pendingLv=0;endless=false}
 /* ===== 武器数值 ===== */
-function wDmg(id,t){const d=WD[id];let v=d.dmg[t];for(const[s,r]of d.sc)v+=r*P.st[s];const bonus=hero&&((hero.id==='swat'&&d.cls==='近战')||(hero.id==='merc'&&d.cls==='投掷'))?1.25:hero&&hero.id==='nvg'&&d.cls==='远程'?1.1:1;return Math.max(1,v*(1+P.st.dmg/100)*bonus)}
+function wDmg(id,t){const d=WD[id];let v=d.dmg[t];for(const[s,r]of d.sc)v+=r*P.st[s];const bonus=hero&&((hero.id==='swat'&&d.cls==='近战')||(hero.id==='merc'&&d.cls==='投掷'))?1.25:1;return Math.max(1,v*(1+P.st.dmg/100)*bonus)}
 const wCd=(id,t)=>Math.max(.05,WD[id].cd[t]/Math.max(.3,1+P.st.atkspd/100));
 const cooldownText=n=>String(Math.round(n*100)/100);
 function wRange(id){const d=WD[id];return d.cls==='近战'?d.range+P.st.range*.5:d.range+P.st.range*1.4}
-const critCh=id=>clamp(WD[id].crit+P.st.crit/100+(hero&&hero.id==='nvg'&&WD[id].cls==='远程'?.08:0),0,1);
-// Critical damage is added in percentage points to each weapon's base multiplier.
-const critMultiplier=id=>Math.max(1,WD[id].cm+(P.st.critDmg||0)/100);
+const rawCrit=id=>WD[id].crit+P.st.crit/100+(hero&&hero.id==='nvg'&&WD[id].cls==='远程'?.08:0);
+const critCh=id=>clamp(rawCrit(id),0,1);
+// Each percentage point over 100% becomes one percentage point of critical damage for the sniper.
+const critOverflow=id=>hero&&hero.id==='nvg'&&WD[id].cls==='远程'?Math.max(0,rawCrit(id)-1):0;
+const critMultiplier=id=>Math.max(1,WD[id].cm+(P.st.critDmg||0)/100+critOverflow(id));
 const critDamageText=id=>fmt(critMultiplier(id)*100)+'%';
 function wDesc(id,t){const d=WD[id];let s='<span class="gold">'+weaponCategory(id)+'</span> · 伤害 <b>'+Math.round(wDmg(id,t))+'</b> · 间隔 '+cooldownText(wCd(id,t))+'s<br>范围 '+Math.round(wRange(id))+' · 暴击率 '+Math.round(critCh(id)*100)+'%<br>暴击伤害 '+critDamageText(id);
  if(d.t==='melee')s+=' · 贯穿范围内敌人';else if(d.t==='boomerang')s+=' · 往返各可贯穿命中';else if(d.pierce&&d.pierce[t]>0)s+=' · 可额外穿透 '+d.pierce[t]+' 个';if(d.pellets)s+=' · '+d.pellets+'发弹丸';if(d.r)s+=' · 爆炸半径 '+d.r[t];if(d.t==='fire')s+=d.zoneStatus?' · 腐蚀减速 3 秒':' · 灼烧 3 秒';if(d.status==='slow')s+=' · 减速';if(d.status==='stun')s+=' · 眩晕';if(d.chains)s+=' · 连锁 '+d.chains+' 个';return s}
 /* ===== 实体 ===== */
+function enemyDamage(d,waveNumber){return Math.max(1,Math.round(d.dmg*(1.75+(waveNumber-1)*.16)))}
 function mkEnemy(type,x,y){const d=ED[type];const growth=(1+(wave-1)*.36)*Math.pow(1.03,wave-1);let hp=d.boss?950*Math.pow(1.085,wave-10):d.hp*growth*(d.elite?1.2:1);
- const dm=d.dmg*(1+(wave-1)*.085),e={type,d,x,y,hp,mhp:hp,r:d.r,dmg:dm,sp:d.sp*rnd(.92,1.08)*(d.boss||d.elite?1:1+Math.min(.25,wave*.01)),kx:0,ky:0,fl:0,t:rnd(0,9),touch:0,st:0,sc:0,fa:Math.PI/2,h:vH(d.vox),cd:rnd(1,2.5),dx:0,dy:0,sh:0};enemies.push(e);return e}
+ const dm=enemyDamage(d,wave),e={type,d,x,y,hp,mhp:hp,r:d.r,dmg:dm,sp:d.sp*rnd(.92,1.08)*(d.boss||d.elite?1:1+Math.min(.25,wave*.01)),kx:0,ky:0,fl:0,t:rnd(0,9),touch:0,st:0,sc:0,fa:Math.PI/2,h:vH(d.vox),cd:rnd(1,2.5),dx:0,dy:0,sh:0};enemies.push(e);return e}
 function mats(x,y,n){if(n<=0)return;let target=null;for(let i=pickups.length-1;i>=Math.max(0,pickups.length-32);i--){const p=pickups[i];if(p.k==='m'&&!p.mag&&Math.abs(p.x-x)<65&&Math.abs(p.y-y)<65){target=p;break}}if(target){target.v+=n;return}if(pickups.length>=260){P.gold+=n;addXp(n);return}pickups.push({k:'m',x:x+rnd(-8,8),y:y+rnd(-8,8),vx:rnd(-40,40),vy:rnd(-40,40),v:n,mag:false,t:0})}
 function burst(x,y,col,n,sp,sz){for(let i=0;i<Math.min(n,Math.max(0,180-parts.length));i++){const a=rnd(0,6.283),s=rnd(.3,1)*sp;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-sp*.2,life:rnd(.35,.7),m:.7,c:col,s:rnd(3,sz||6),g:380})}}
 function ftext(x,y,t,c,s){if(texts.length>=45)return;texts.push({x:x+rnd(-8,8),y,t,c:c||'#fff',s:s||16,life:.8,m:.8})}
@@ -795,11 +813,11 @@ function hurtEnemy(e,dmg,crit,kx,ky,kn,weaponId){if(e.dead)return;if(weaponId&&W
  if(P.st.lifesteal>0&&Math.random()<P.st.lifesteal/100&&time-P.lastLife>.12){P.lastLife=time;heal(1)}
  if(e.hp<=0)killEnemy(e)}
 function killEnemy(e){e.dead=true;kills++;
- if(P.perks.killHp>0&&P.perks.nextKillAt>0&&kills>=P.perks.nextKillAt){let gained=0;while(kills>=P.perks.nextKillAt){gained+=P.perks.killHp;P.perks.nextKillAt+=25}ensureGrowth();P.growth.hunterHp+=gained;P.st.maxHp+=gained;P.hp+=gained;banner={kind:'loot',t:'猎杀里程碑',s:'击败 '+kills+' 名敌人 · 最大生命永久 +'+gained,life:2.5,c:'#86e8a0'}}
+ if(P.perks.killHp>0&&P.perks.nextKillAt>0&&kills>=P.perks.nextKillAt){let gained=0;while(kills>=P.perks.nextKillAt){gained+=P.perks.killHp;P.perks.nextKillAt+=50}ensureGrowth();P.growth.hunterHp+=gained;P.st.maxHp+=gained;P.hp=Math.min(maxHp(),P.hp+gained);banner={kind:'loot',t:'猎杀里程碑',s:'击败 '+kills+' 名敌人 · 最大生命永久 +'+gained,life:2.5,c:'#86e8a0'}}
  burst(e.x,e.y-e.h*.35,e.d.col||'#fff',e.d.boss?60:e.d.elite?24:10,260,e.d.boss?12:8);addImpactFx({k:'death',x:e.x,y:e.y-e.h*.35,r:e.d.boss?75:e.d.elite?40:24,life:e.d.boss?.85:.42,m:e.d.boss?.85:.42,c:e.d.col||'#f5e5bb',boss:!!e.d.boss},!!e.d.boss);if(!e.d.boss)snd('enemyDeath',e.d.elite?.5:.28,e.d.elite?.75:1);mats(e.x,e.y,e.d.drop||1);
  const lk=Math.max(0,1+P.st.luck/100);if(!e.d.boss){const chance=(e.d.elite?.28:.006)*Math.min(1.5,lk);if((P.waveCrateDrops||0)<3&&Math.random()<chance){P.waveCrateDrops=(P.waveCrateDrops||0)+1;pickups.push({k:'crate',x:e.x,y:e.y,vx:0,vy:0,mag:false,t:0})}else if(Math.random()<.02*lk)pickups.push({k:'fruit',x:e.x,y:e.y,vx:0,vy:0,mag:false,t:0})}
  if(e.d.boss){bossDefeated=true;P.crates.push('rare');banner={kind:'loot',t:'获得稀有宝箱',s:'波次结算时手动开启，保底史诗道具',life:2.6,c:'#d29bff'};shake=1.2;snd('bossDeath',.8,1);ebullets.length=0}}
-function hurtPlayer(dmg){if(P.inv>0||state!=='wave')return;if(Math.random()<clamp(P.st.dodge/100,0,.7)){ftext(P.x,P.y-40,'闪避','#9be7ff',18);P.inv=.2;return}
+function hurtPlayer(dmg){if(P.inv>0||state!=='wave')return;if(Math.random()<clamp(P.st.dodge/100,0,dodgeCap()/100)){ftext(P.x,P.y-40,'闪避','#9be7ff',18);P.inv=.2;return}
  const a=P.st.armor;let d=dmg*(1-armorDamageReduction(a));d=Math.max(1,Math.round(d));P.hp-=d;P.inv=.45;P.fl=.2;shake=Math.max(shake,.28);snd('hit2',.6,.7);ftext(P.x,P.y-42,'-'+d,'#ff5a5a',20);burst(P.x,P.y,'#ff4a4a',8,220,6);
  if(P.hp<=0){if(P.items?.ward&&!P.wardUsed){P.wardUsed=true;P.hp=1;P.inv=1.5;addImpactFx({k:'deploy',x:P.x,y:P.y-14,life:.5,m:.5,tier:2},true);banner={kind:'loot',t:'生命保险生效',s:'本波免除一次致命伤害',life:2,c:'#aee8ff'};snd('pickup',.5,1.1);return}P.hp=0;gameOver(false)}}
 /* ===== 战斗 ===== */
@@ -903,7 +921,7 @@ function endWave(){if(state!=='wave')return;state='ending';endT=0;enemies=[];boo
 function afterWave(){P.hp=maxHp();if(P.crates.length){showCrates();return}afterCrates()}
 function afterCrates(){if(wave===20&&!endless){gameOver(true);return}if(pendingLv>0)showUpgrade();else openShop()}
 const xpNeed=l=>(l+3)*(l+3);
-function addXp(v){P.xp+=v;while(P.xp>=xpNeed(P.lvl)){P.xp-=xpNeed(P.lvl);P.lvl++;pendingLv++;P.st.maxHp++;P.hp++;ftext(P.x,P.y-60,'升级！ LV'+P.lvl,'#7dff7a',24);snd('pickup',.6,1.5)}}
+function addXp(v){P.xp+=v;while(P.xp>=xpNeed(P.lvl)){P.xp-=xpNeed(P.lvl);P.lvl++;pendingLv++;P.st.maxHp++;P.hp=Math.min(maxHp(),P.hp+1);ftext(P.x,P.y-60,'升级！ LV'+P.lvl,'#7dff7a',24);snd('pickup',.6,1.5)}}
 function rollTier(w,luck){const l=1+luck/100,t3=w>=6?Math.min(8,(w-5)*.9*l):0,t2=w>=3?Math.min(26,(w-2)*3.4*l):0,t1=w>=2?Math.min(42,(w-1)*7*l):0,t0=Math.max(8,100-t1-t2-t3);let r=rnd(0,t0+t1+t2+t3);if((r-=t0)<0)return 0;if((r-=t1)<0)return 1;if((r-=t2)<0)return 2;return 3}
 const canHoldItem=it=>!!it&&((P?.items?.[it.id]||0)<it.maxStack);
 function pickItem(t){let p=ITEMS.filter(i=>i.r===t&&canHoldItem(i));while(!p.length&&t>0){t--;p=ITEMS.filter(i=>i.r===t&&canHoldItem(i))}return pick(p)}
@@ -917,12 +935,17 @@ function updatePickups(dt){const pr=70+P.st.range*.3;for(const p of pickups){p.t
    else{P.crates.push('normal');banner={kind:'loot',t:'获得宝箱',s:'波次结算时手动开启 · 当前待开启 '+P.crates.length+' 个',life:2.2,c:'#ffe58a'};snd('pickup',.6,.8)}}}}
  pickups=pickups.filter(p=>!p.dead)}
 const bossAlive=()=>enemies.some(e=>e.type==='boss');
+const DASH_COOLDOWN=3,DASH_TIME=.18,DASH_SPEED=900;
+function activateDash(){if(state!=='wave'||hero?.id!=='shadow'||!P||P.dashCd>0||P.dashT>0||!orientationNotice.hidden)return false;
+ let x=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+(joy?.dx||0),y=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+(joy?.dy||0),len=Math.hypot(x,y);if(len<.05){x=Math.cos(P.fa);y=Math.sin(P.fa);len=1}P.dashX=x/len;P.dashY=y/len;P.dashT=DASH_TIME;P.dashCd=DASH_COOLDOWN;P.inv=Math.max(P.inv,DASH_TIME+.04);snd('roll',.45,1.3);addImpactFx({k:'death',x:P.x,y:P.y-15,r:17,life:.25,m:.25,c:'#83b9d3'});return true}
 function update(dt){time+=dt;if(shake>0)shake-=dt;
  for(const p of parts){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=p.g*dt;p.vx*=Math.pow(.2,dt)}parts=parts.filter(p=>p.life>0);if(parts.length>180)parts.splice(0,parts.length-180);
  for(const t of texts){t.life-=dt;t.y-=40*dt}texts=texts.filter(t=>t.life>0);for(const f of fx)f.life-=dt;fx=fx.filter(f=>f.life>0);if(banner){banner.life-=dt;if(banner.life<=0)banner=null}
  if(state!=='wave'&&state!=='ending')return;runT+=dt;
  let mx=0,my=0;if(keys.a||keys.arrowleft)mx--;if(keys.d||keys.arrowright)mx++;if(keys.w||keys.arrowup)my--;if(keys.s||keys.arrowdown)my++;if(joy){mx+=joy.dx;my+=joy.dy}const ml=Math.hypot(mx,my);if(ml>1){mx/=ml;my/=ml}
- const sp=240*clamp(1+P.st.speed/100,.4,3);P.mv=ml>.05?1:0;P.gait=(P.gait||0)+(P.mv-(P.gait||0))*Math.min(1,dt*9);if(ml>.05){P.x+=mx*sp*dt;P.y+=my*sp*dt;if(Math.abs(mx)>.1)P.face=mx>0?1:-1;P.ph+=dt*sp/120}pushOut(P,P.r);P.x=clamp(P.x,AR.x+P.r,AR.x+AR.w-P.r);P.y=clamp(P.y,AR.y+P.r,AR.y+AR.h-P.r);
+ const sp=240*clamp(1+P.st.speed/100,.4,3);P.dashCd=Math.max(0,(P.dashCd||0)-dt);const dashTime=Math.min(dt,P.dashT||0);P.dashT=Math.max(0,(P.dashT||0)-dt);P.mv=ml>.05||dashTime>0?1:0;P.gait=(P.gait||0)+(P.mv-(P.gait||0))*Math.min(1,dt*9);
+ if(dashTime>0){const distance=DASH_SPEED*dashTime,steps=Math.ceil(distance/8);for(let i=0;i<steps;i++){P.x+=P.dashX*distance/steps;P.y+=P.dashY*distance/steps;pushOut(P,P.r);P.x=clamp(P.x,AR.x+P.r,AR.x+AR.w-P.r);P.y=clamp(P.y,AR.y+P.r,AR.y+AR.h-P.r)}P.ph+=dashTime*5;if(Math.abs(P.dashX)>.1)P.face=P.dashX>0?1:-1;if(parts.length<176&&Math.random()<dt*28)burst(P.x,P.y-15,'#8cbad0',2,60,4)}
+ else if(ml>.05){P.x+=mx*sp*dt;P.y+=my*sp*dt;if(Math.abs(mx)>.1)P.face=mx>0?1:-1;P.ph+=dt*sp/120}pushOut(P,P.r);P.x=clamp(P.x,AR.x+P.r,AR.x+AR.w-P.r);P.y=clamp(P.y,AR.y+P.r,AR.y+AR.h-P.r);
  {const tg=nearest(P.x,P.y,460,enemies);let ta=ml>.05?Math.atan2(my,mx):P.fa;if(tg)ta=Math.atan2(tg.y-P.y,tg.x-P.x);let da=ta-P.fa;while(da>Math.PI)da-=6.283;while(da<-Math.PI)da+=6.283;P.fa+=da*Math.min(1,dt*14);if(P.fa>6.283)P.fa-=6.283;if(P.fa<-6.283)P.fa+=6.283}camUpdate(dt);
  if(P.inv>0)P.inv-=dt;if(P.fl>0)P.fl-=dt;
  if(P.st.regen>0&&P.hp<maxHp()){P.regenT+=dt;const iv=regenInterval(P.st.regen,hero);if(P.regenT>=iv){const healed=Math.floor(P.regenT/iv);P.regenT-=healed*iv;P.hp=Math.min(maxHp(),P.hp+healed)}}
@@ -949,12 +972,14 @@ function drawHUD(){const mh=maxHp();
  P.weapons.forEach((w,i)=>{const x=W-18-(P.weapons.length-i)*42,y=54;pixelIcon(w.id,0,true);cx.save();if(hudTip===i){cx.translate(x+18,y+18);cx.scale(1.12,1.12);cx.translate(-x-18,-y-18)}cx.fillStyle=['#34434a','#285370','#593b71','#753e3b'][w.tier];cx.fillRect(x,y,36,36);cx.strokeStyle=TCOL[w.tier];cx.lineWidth=2;cx.strokeRect(x+1,y+1,34,34);cx.imageSmoothingEnabled=false;cx.drawImage(WICO_SPRITE[w.id],x+4,y+4,28,28);cx.imageSmoothingEnabled=true;cx.restore()});
  const dr=enemies.find(e=>e.type==='boss');if(dr){cx.fillStyle='#000';cx.fillRect(W/2-230,96,460,16);cx.fillStyle='#4a1010';cx.fillRect(W/2-228,98,456,12);cx.fillStyle='#ff4a4a';cx.fillRect(W/2-228,98,456*Math.max(0,dr.hp/dr.mhp),12);cx.font='bold 14px "Microsoft YaHei"';cx.textAlign='center';cx.fillStyle='#fff';cx.fillText('异形首领',W/2,128)}
  drawMini();drawDamageRanking();
+ if(hero.id==='shadow'){cx.save();cx.textAlign='left';cx.font='bold 15px "Microsoft YaHei"';cx.fillStyle=(P.dashCd||0)>0?'#a7b9c4':'#b8f5ff';cx.fillText((P.dashCd||0)>0?'暗影步 '+(Math.ceil(P.dashCd*10)/10).toFixed(1)+'秒':'空格 · 暗影步就绪',20,H-20);cx.restore()}
  if(banner){const alpha=Math.min(1,banner.life/.35);if(banner.kind==='loot'){cx.save();cx.globalAlpha=alpha;const bx=20,by=98,bw=410,pad=12,maxW=bw-pad*2,title=banner.t||'',detail=banner.s||'',wrap=(value,font)=>{cx.font=font;const lines=[];let line='';for(const ch of value){const next=line+ch;if(line&&cx.measureText(next).width>maxW){lines.push(line);line=ch}else line=next}if(line)lines.push(line);return lines};const titleLines=wrap(title,'bold 18px "Microsoft YaHei"'),detailLines=wrap(detail,'14px "Microsoft YaHei"'),boxH=14+titleLines.length*22+detailLines.length*18;cx.fillStyle='rgba(8,15,19,.9)';cx.fillRect(bx,by,bw,boxH);cx.strokeStyle=banner.c||'#ffe58a';cx.lineWidth=2;cx.strokeRect(bx,by,bw,boxH);cx.textAlign='left';cx.font='bold 18px "Microsoft YaHei"';cx.fillStyle=banner.c||'#ffe58a';let yy=by+23;for(const line of titleLines){cx.fillText(line,bx+pad,yy);yy+=22}cx.font='14px "Microsoft YaHei"';cx.fillStyle='#eff4e8';for(const line of detailLines){cx.fillText(line,bx+pad,yy);yy+=18}cx.restore()}else{cx.globalAlpha=alpha;cx.textAlign='center';cx.font='bold 54px "Microsoft YaHei"';cx.lineWidth=7;cx.strokeStyle='#000';cx.strokeText(banner.t,W/2,300);cx.fillStyle=banner.c||'#ffe58a';cx.fillText(banner.t,W/2,300);cx.font='bold 24px "Microsoft YaHei"';cx.strokeText(banner.s,W/2,342);cx.fillStyle='#fff';cx.fillText(banner.s,W/2,342);cx.globalAlpha=1}}
  if(joy){cx.globalAlpha=.4;cx.strokeStyle='#fff';cx.lineWidth=4;cx.beginPath();cx.arc(joy.ox,joy.oy,50,0,7);cx.stroke();cx.fillStyle='#fff';cx.beginPath();cx.arc(joy.ox+joy.dx*40,joy.oy+joy.dy*40,22,0,7);cx.fill();cx.globalAlpha=1}}
 function drawMenuBg(){const px=(time*26)%(WW-W);cx.drawImage(bg,px,260,W,H,0,0,W,H);cx.fillStyle='rgba(30,52,53,.12)';cx.fillRect(0,0,W,H);
  if(state==='menu')return;const ks=['swat','nvg','merc','bio','swarm','crawler','shooter','elite'];for(let i=0;i<ks.length;i++){const x=((time*64+i*200)%1700)-150,y=470+((i*83)%200),k=ks[i];vdraw(k,x,y,yawIdx(0),['swarm','crawler','elite','shooter'].includes(k)?0:Math.floor(time*8+i)%4,{alpha:.9})}}
 function frame(ts){const dt=Math.min(.05,(ts-(frame.l||ts))/1000);frame.l=ts;
  mobilePause.hidden=!(isTouchDevice()&&(state==='wave'||state==='ending')&&orientationNotice.hidden);
+ const dashVisible=isTouchDevice()&&state==='wave'&&hero?.id==='shadow'&&orientationNotice.hidden;mobileDash.hidden=!dashVisible;if(dashVisible){const cd=Math.max(0,P.dashCd||0);mobileDash.disabled=cd>0;const label=cd>0?'闪避 '+(Math.ceil(cd*10)/10).toFixed(1)+'秒':'闪避';if(mobileDash.textContent!==label)mobileDash.textContent=label;mobileDash.setAttribute('aria-label',label)}
  if(state!=='pause'&&state!=='load')update(dt);
  cx.clearRect(0,0,W,H);
  if(['wave','ending','levelup','shop','pause','over','chests'].includes(state)&&P){drawWorld();drawHUD()}else{time+=dt;drawMenuBg();if(state==='heroes')drawHeroPreview(ts)}
@@ -1053,10 +1078,10 @@ function stLines(o){return Object.keys(o).map(k=>stTxt(k,o[k])).join('<br>')}
 const STAT_PANEL_LABEL={dmg:'伤害倍率',atkspd:'攻击速度',crit:'暴击率加成',critDmg:'暴击伤害加成',range:'射程加成'};
 const STAT_PERCENT=new Set(['lifesteal','dmg','atkspd','crit','critDmg','dodge','speed']);
 function displayedStat(k,raw){
- const n=k==='maxHp'?Math.max(1,10+raw):k==='dmg'?Math.max(0,100+raw):k==='atkspd'?Math.max(30,100+raw):k==='speed'?clamp(100+raw,40,300):k==='dodge'?clamp(raw,0,70):k==='lifesteal'?clamp(raw,0,100):raw;
+ const n=k==='maxHp'?Math.min(hero?.maxHpCap??Infinity,Math.max(1,10+raw)):k==='dmg'?Math.max(0,100+raw):k==='atkspd'?Math.max(30,100+raw):k==='speed'?clamp(100+raw,40,300):k==='dodge'?clamp(raw,0,dodgeCap()):k==='lifesteal'?clamp(raw,0,100):raw;
  return fmt(n)+(STAT_PERCENT.has(k)?'%':'');
 }
-function statAtCap(k,raw){return(k==='speed'&&raw>=200)||(k==='dodge'&&raw>=70)||(k==='armor'&&raw>=140)}
+function statAtCap(k,raw){return(k==='speed'&&raw>=200)||(k==='dodge'&&raw>=dodgeCap())||(k==='maxHp'&&hero?.maxHpCap!=null&&10+raw>=hero.maxHpCap)||(k==='armor'&&raw>=140)}
 function statPanel(wide){const row=s=>{const k=s[0],raw=P.st[k]||0,name=STAT_PANEL_LABEL[k]||s[1].replace(/%$/,'');return '<div class="stat-entry" data-tip="stat:'+k+'" tabindex="0" aria-label="'+name+'，查看说明" style="display:flex;justify-content:space-between;font-size:14px;line-height:1.42;gap:10px"><span class="'+(raw<0?'bad':'')+'"'+(raw<0?'':' style="color:#b9c6b5"')+'>'+name+'</span><b class="'+(raw>0?'good':raw<0?'bad':'')+'">'+displayedStat(k,raw)+(statAtCap(k,raw)?(wide?'<small class="stat-cap">已达上限</small>':'（已达上限）'):'')+'</b></div>'};
  if(wide)return '<div class="panel" style="width:400px"><h3 style="margin-bottom:8px">属性</h3><div class="wide-stat-grid">'+STATS.map(row).join('')+'</div></div>';
  return '<div class="panel" style="width:236px"><h3 style="margin-bottom:4px">属性</h3>'+STATS.map(row).join('')+'</div>'}
@@ -1081,7 +1106,7 @@ function statEffectDetail(id,st,h){if(!st)return '';const n=st[id]||0;
 function equipmentTipHTML(key){let[k,id]=key.split(':');if(k==='weapon'){const w=P&&P.weapons[+id];return w?weaponDetails(w.id,w.tier,'已装备'):''}if(k==='starter'){if(!pickHero||!WD[id])return '';const oldP=P,oldHero=hero,st={};STATS.forEach(a=>st[a[0]]=0);for(const k in pickHero.st)st[k]+=pickHero.st[k];P={st};hero=pickHero;try{return weaponDetails(id,0,'初始武器')}finally{P=oldP;hero=oldHero}}if(k==='shop'){const entry=shop&&shop.s[+id];if(!entry)return '';if(entry.k==='w')return weaponDetails(entry.id,entry.t,'商店武器');id=entry.id}
  if(k==='item'||k==='shop'){const it=IT[id];if(!it)return '';const lines=Object.entries(it.st||{}).map(([k,v])=>'<div class="'+(v>=0?'tip-benefit':'tip-penalty')+'">'+statText(k,v)+'</div>').join('');return '<div class="tip-head"><img src="'+icon(it)+'" alt=""><div><div class="tip-name">'+it.n+'</div><div class="tip-rarity tc'+it.r+'">'+TN[it.r]+'道具</div></div></div><div class="tip-section"><div class="tip-label">道具效果</div>'+(lines||'')+(it.perk?'<div class="tip-feature">永久特性（本局）：'+it.perk.desc+'</div><div class="tip-section tip-benefit">'+growthDetail(it)+'</div>':'')+'</div><div class="tip-note">持有数量：×'+((P&&P.items[id])||0)+'</div>'}
  if(k==='trait'&&pickHero)return '<div class="tip-head"><div><div class="tip-name">'+pickHero.trait+'</div><div class="tip-rarity">角色专属特性</div></div></div><div class="tip-section"><div class="tip-label">效果说明</div><div class="tip-feature">'+pickHero.traitDesc+'</div></div>';if(k==='upgrade'){const o=upOpts[+id];if(!o)return '';id=o.k}
- if((k==='stat'||k==='upgrade')&&SN[id]){const st=state==='heroes'&&pickHero?pickHero.st:P&&P.st,negative=st&&(st[id]||0)<0,detail=statEffectDetail(id,st,state==='heroes'?pickHero:hero),current=state==='heroes'&&pickHero?'角色初始修正：'+(pickHero.st[id]>0?'+':'')+(pickHero.st[id]||0)+(SN[id].endsWith('%')?'%':''):'当前：'+statValue(id)+(['maxHp','dmg','atkspd','speed'].includes(id)?'<br>额外'+({maxHp:'生命',dmg:'伤害',atkspd:'攻击速度',speed:'移动速度'}[id])+'：'+((st[id]||0)>0?'+':'')+fmt(st[id]||0)+(id==='maxHp'?'':'%'):'');return '<div class="tip-head"><div><div class="tip-name">'+SN[id]+'</div><div class="tip-rarity">属性词条</div></div></div><div class="tip-section"><div class="tip-label">效果说明</div><div class="tip-feature">'+STAT_HELP[id]+(detail?'<br><span class="'+(negative?'tip-penalty':'')+'">'+detail+'</span>':'')+'</div></div><div class="tip-note '+(negative?'tip-penalty':'')+'">'+current+'</div>'}return ''}
+ if((k==='stat'||k==='upgrade')&&SN[id]){const st=state==='heroes'&&pickHero?pickHero.st:P&&P.st,negative=st&&(st[id]||0)<0,detail=statEffectDetail(id,st,state==='heroes'?pickHero:hero),current=state==='heroes'&&pickHero?'角色初始修正：'+(pickHero.st[id]>0?'+':'')+(pickHero.st[id]||0)+(SN[id].endsWith('%')?'%':''):'当前：'+statValue(id)+(['maxHp','dmg','atkspd','speed'].includes(id)?'<br>额外'+({maxHp:'生命',dmg:'伤害',atkspd:'攻击速度',speed:'移动速度'}[id])+'：'+((st[id]||0)>0?'+':'')+fmt(st[id]||0)+(id==='maxHp'?'':'%'):'');return '<div class="tip-head"><div><div class="tip-name">'+SN[id]+'</div><div class="tip-rarity">属性词条</div></div></div><div class="tip-section"><div class="tip-label">效果说明</div><div class="tip-feature">'+(id==='dodge'?'有概率闪避攻击，实际闪避率上限为 '+dodgeCap(state==='heroes'?pickHero:hero)+'%。':id==='maxHp'&&(state==='heroes'?pickHero:hero)?.maxHpCap?'提高生命值上限，当前角色最多 '+(state==='heroes'?pickHero:hero).maxHpCap+' 点。':STAT_HELP[id])+(detail?'<br><span class="'+(negative?'tip-penalty':'')+'">'+detail+'</span>':'')+'</div></div><div class="tip-note '+(negative?'tip-penalty':'')+'">'+current+'</div>'}return ''}
 function showEquipmentTip(key,e,element){const value=equipmentTipHTML(key);if(!value)return;if(inspectedElement&&inspectedElement!==element)inspectedElement.classList.remove('tip-active');inspectedElement=element||null;if(element)element.classList.add('tip-active');const [tipKind,tipId]=key.split(':');let tier=null;if(tipKind==='weapon')tier=P&&P.weapons[+tipId]?.tier;else if(tipKind==='starter')tier=0;else if(tipKind==='item')tier=IT[tipId]?.r;else if(tipKind==='shop'){const entry=shop&&shop.s[+tipId];tier=entry?(entry.k==='w'?entry.t:IT[entry.id]?.r):null}equipmentTip.className='equipment-tooltip'+(tier==null?'':' t'+tier);equipmentTip.innerHTML=value+(tipPinned?'<div class="tip-note">'+(element&&element.matches('.card[data-a=buy]')?'再次点击卡片购买，或使用购买按钮':element&&element.matches('.card[data-a]')?'再次点击确认':'点击空白处关闭')+'</div>':'');equipmentTip.style.display='block';let q;if(e&&typeof e.clientX==='number')q=stagePt(e);else if(element){const r=element.getBoundingClientRect(),sr=stage.getBoundingClientRect(),scale=sr.width/W;q={x:(r.right-sr.left)/scale,y:(r.top-sr.top)/scale}}else q={x:W/2,y:H/2};const tw=equipmentTip.offsetWidth||320,th=equipmentTip.offsetHeight||200,x=q.x+16+tw>W-10?q.x-tw-16:q.x+16,y=clamp(q.y+14,10,H-th-10);equipmentTip.style.left=clamp(x,10,W-tw-10)+'px';equipmentTip.style.top=y+'px'}
 function hideEquipmentTip(){equipmentTip.style.display='none';if(inspectedElement)inspectedElement.classList.remove('tip-active');inspectedElement=null;tipPinned=false;hudTip=-1}
 UI.addEventListener('pointerover',e=>{if(e.pointerType==='touch'||tipPinned)return;const t=e.target.closest('[data-tip]');if(t)showEquipmentTip(t.dataset.tip,e,t)});
@@ -1142,7 +1167,7 @@ function WDinfo(id,h){const oldP=P,oldHero=hero;const st={};STATS.forEach(a=>st[
 function showWeaponPick(h){state='wpick';setUI('<h2 style="text-align:center;margin-top:10px">选择初始武器 · '+h.n+'</h2><p class="sub" style="text-align:center;margin-top:8px">'+(h.allowed.length===Object.keys(WEAPON_CATEGORIES).length?'可使用所有类型武器　·　<span class="bad">'+h.limitation+'</span>':'该角色仅可购买和使用 '+h.allowed.map(k=>WEAPON_CATEGORIES[k]).join(' / '))+'</p><div class="row" style="justify-content:center;margin-top:36px">'+h.w.map(id=>{const d=WD[id];return '<div class="card t0" data-a="wpick" data-id="'+id+'" data-tip="starter:'+id+'" tabindex="0" style="width:260px;height:300px">'+wbadge(id,76)+'<div class="nm">'+d.n+'</div><div class="ds" style="font-size:14px">'+WDinfo(id,h)+'</div></div>'}).join('')+'</div><div style="text-align:center;margin-top:34px">'+btn('返回','start','b s')+'</div>')}
 /* ===== 升级 ===== */
 const UPG=[['maxHp',[3,6,9,12]],['regen',[2,3,5,7]],['lifesteal',[3,5,8,12]],['dmg',[6,10,15,22]],['atkspd',[8,13,20,30]],['crit',[3,5,8,12]],['critDmg',[8,12,18,26]],['range',[20,35,55,80]],['armor',[1,2,3,5]],['dodge',[3,5,8,12]],['speed',[6,10,16,24]],['luck',[8,14,22,35]],['harvest',[6,10,16,25]]];
-function rollUpgrades(){const pool=UPG.filter(u=>!(u[0]==='speed'&&P.st.speed>=200)&&!(u[0]==='dodge'&&P.st.dodge>=70)&&!(u[0]==='armor'&&P.st.armor>=140)),out=[];while(out.length<4&&pool.length){const u=pool.splice(Math.floor(Math.random()*pool.length),1)[0];const lv=P.lvl;let t=Math.min(3,rollTier(Math.max(1,Math.floor(lv*.9)),P.st.luck));out.push({k:u[0],t,v:u[1][t]})}return out}
+function rollUpgrades(){const pool=UPG.filter(u=>!(u[0]==='speed'&&P.st.speed>=200)&&!(u[0]==='dodge'&&P.st.dodge>=dodgeCap())&&!(u[0]==='maxHp'&&hero?.maxHpCap!=null&&maxHp()>=hero.maxHpCap)&&!(u[0]==='armor'&&P.st.armor>=140)),out=[];while(out.length<4&&pool.length){const u=pool.splice(Math.floor(Math.random()*pool.length),1)[0];const lv=P.lvl;let t=Math.min(3,rollTier(Math.max(1,Math.floor(lv*.9)),P.st.luck));out.push({k:u[0],t,v:u[1][t]})}return out}
 function showUpgrade(keepOptions=false){state='levelup';if(!keepOptions)upOpts=rollUpgrades();
  setUI('<h2 style="text-align:center;margin-top:10px">升级！ 选择一项强化 <span class="sub">（剩余 '+pendingLv+' 次）</span></h2><div class="row" style="justify-content:center;margin-top:20px">'+upOpts.map((o,i)=>
  '<div class="card t'+o.t+'" data-a="up" data-i="'+i+'" data-tip="upgrade:'+i+'" tabindex="0" style="width:250px;height:230px"><div class="nm tc'+o.t+'" style="margin-top:14px">'+SN[o.k]+'</div><div style="text-align:center;font-size:44px;font-weight:800;margin:20px 0" class="good">+'+o.v+'</div><div class="ds"><span class="tag tc'+o.t+'">'+TN[o.t]+'</span><br>当前 '+(displayedStat(o.k,P.st[o.k])+' → '+displayedStat(o.k,P.st[o.k]+o.v))+'</div></div>').join('')+'</div><div style="display:flex;justify-content:center;gap:24px;margin-top:22px">'+statPanel(1)+'<div class="panel" style="width:440px;align-self:flex-start"><h3>武器</h3><div class="row" style="flex-wrap:wrap;gap:6px">'+weaponSlots(false)+'</div><h3 style="margin-top:8px">道具</h3>'+itemChips()+'</div></div>')}
@@ -1187,7 +1212,7 @@ function gameOver(win,endedByPlayer=false){if(state==='over')return;state='over'
 /* ===== 返回首页 / 本局快照 ===== */
 function captureRun(){
  const index=new Map(enemies.map((e,i)=>[e,i]));
- const data={version:1,tuningVersion:6,screen:state,heroId:hero.id,player:P,wave,waveTime,spawnT,pendingLv,shop,endless,time,shake,runT,kills,dmgDealt,banner,endT,pauseFrom,upOpts,bossSeen,bossDefeated,cam:{x:cam.x,y:cam.y},
+ const data={version:1,tuningVersion:7,screen:state,heroId:hero.id,player:P,wave,waveTime,spawnT,pendingLv,shop,endless,time,shake,runT,kills,dmgDealt,banner,endT,pauseFrom,upOpts,bossSeen,bossDefeated,cam:{x:cam.x,y:cam.y},
   enemies:enemies.map(({d,...e})=>e),bullets:bullets.map(({hit,...b})=>({...b,hit:[...hit].map(e=>index.get(e)).filter(i=>i!==undefined)})),boomerangs:boomerangs.map(({outHits,returnHits,...b})=>({...b,outHits:[...outHits].map(e=>index.get(e)).filter(i=>i!==undefined),returnHits:[...returnHits].map(e=>index.get(e)).filter(i=>i!==undefined)})),ebullets,pickups,parts,texts,zones,markers,nades,fx,
   chestResults:chestResults&&chestResults.map(({item,kind})=>({id:item.id,kind}))};
  return JSON.parse(JSON.stringify(data));
@@ -1201,8 +1226,8 @@ function continueRun(){const q=save.suspended,h=q&&HEROES.find(x=>x.id===(q.hero
   P.hp=Math.max(1,Math.min(10+P.st.maxHp,P.hp+hpChange));P.perks.waveGoldPct=Math.max(0,P.perks.waveGoldPct-4*(P.items?.contract||0));P.perks.killHp=Math.max(0,P.perks.killHp-(P.items?.hunter||0));
   P.damageBy={};P.damagePartial=c.screen==='pause'&&c.pauseFrom==='wave';P.waveCrateDrops=Math.min(3,(P.crates||[]).filter(x=>x!=='rare').length+(c.pickups||[]).filter(x=>x.k==='crate').length);
  }
- ensureGrowth();const incompatible=P.weapons.filter(w=>!canUseWeapon(hero,w.id));if(incompatible.length){P.weapons=P.weapons.filter(w=>canUseWeapon(hero,w.id));const refund=incompatible.reduce((sum,w)=>sum+sellPrice(w),0);P.gold+=refund;P.lastWaveReward='角色调整：已回收不适用武器，返还 '+refund+' 材料';if(!P.weapons.length)P.weapons.push({id:fallbackWeapon(hero),tier:0,cd:.3,ang:0,sw:0})}if(!P.damageBy){P.damageBy={};P.damagePartial=true}wave=c.wave;waveTime=c.waveTime;spawnT=c.spawnT;pendingLv=c.pendingLv;shop=c.shop;endless=c.endless;time=c.time;shake=c.shake;runT=c.runT;kills=c.kills;dmgDealt=c.dmgDealt;banner=c.banner;endT=c.endT;pauseFrom=c.pauseFrom;upOpts=c.upOpts;bossSeen=c.bossSeen;bossDefeated=c.bossDefeated;cam.x=c.cam.x;cam.y=c.cam.y;if(shop&&shop.s)shop.s=shop.s.map(entry=>entry&&entry.k==='w'&&!canUseWeapon(hero,entry.id)?genSlot():entry);
-  enemies=c.enemies.map(e=>({...e,d:ED[e.type]}));bullets=c.bullets.map(b=>({...b,hit:new Set(b.hit.map(i=>enemies[i]).filter(Boolean))}));boomerangs=(c.boomerangs||[]).map(b=>({...b,outHits:new Set((b.outHits||[]).map(i=>enemies[i]).filter(Boolean)),returnHits:new Set((b.returnHits||[]).map(i=>enemies[i]).filter(Boolean))}));ebullets=c.ebullets;pickups=c.pickups;parts=c.parts;texts=c.texts;zones=c.zones;markers=c.markers;nades=c.nades;fx=c.fx;chestResults=c.chestResults&&c.chestResults.map(r=>({item:IT[r.id],kind:r.kind}));
+ if((q.tuningVersion||0)<7&&(P.items?.hunter||0)>0){const savedKills=Number.isFinite(c.kills)?c.kills:0,oldNext=Number(P.perks.nextKillAt)||0,remaining=oldNext>savedKills?Math.min(25,oldNext-savedKills):25;P.perks.nextKillAt=savedKills+Math.max(1,Math.min(50,remaining*2))}ensureGrowth();const incompatible=P.weapons.filter(w=>!canUseWeapon(hero,w.id));if(incompatible.length){P.weapons=P.weapons.filter(w=>canUseWeapon(hero,w.id));const refund=incompatible.reduce((sum,w)=>sum+sellPrice(w),0);P.gold+=refund;P.lastWaveReward='角色调整：已回收不适用武器，返还 '+refund+' 材料';if(!P.weapons.length)P.weapons.push({id:fallbackWeapon(hero),tier:0,cd:.3,ang:0,sw:0})}if(!P.damageBy){P.damageBy={};P.damagePartial=true}wave=c.wave;waveTime=c.waveTime;spawnT=c.spawnT;pendingLv=c.pendingLv;shop=c.shop;endless=c.endless;time=c.time;shake=c.shake;runT=c.runT;kills=c.kills;dmgDealt=c.dmgDealt;banner=c.banner;endT=c.endT;pauseFrom=c.pauseFrom;upOpts=c.upOpts;bossSeen=c.bossSeen;bossDefeated=c.bossDefeated;cam.x=c.cam.x;cam.y=c.cam.y;if(shop&&shop.s)shop.s=shop.s.map(entry=>entry&&entry.k==='w'&&!canUseWeapon(hero,entry.id)?genSlot():entry);
+  enemies=c.enemies.map(e=>({...e,d:ED[e.type],dmg:(q.tuningVersion||0)<7&&ED[e.type]?enemyDamage(ED[e.type],c.wave):e.dmg}));bullets=c.bullets.map(b=>({...b,hit:new Set(b.hit.map(i=>enemies[i]).filter(Boolean))}));boomerangs=(c.boomerangs||[]).map(b=>({...b,outHits:new Set((b.outHits||[]).map(i=>enemies[i]).filter(Boolean)),returnHits:new Set((b.returnHits||[]).map(i=>enemies[i]).filter(Boolean))}));ebullets=c.ebullets.map(b=>(q.tuningVersion||0)<7?{...b,dmg:Math.max(1,Math.round(b.dmg*(1.75+(c.wave-1)*.16)/(1+(c.wave-1)*.085)))}:b);pickups=c.pickups;parts=c.parts;texts=c.texts;zones=c.zones;markers=c.markers;nades=c.nades;fx=c.fx;chestResults=c.chestResults&&c.chestResults.map(r=>({item:IT[r.id],kind:r.kind}));
   P.weapons.forEach((w,i)=>ensureTurretDeployment(w,i));for(const k in keys)keys[k]=false;joy=null;state=c.screen;if(state==='shop')renderShop();else if(state==='levelup')showUpgrade(true);else if(state==='chests')showCrates();else renderPause();
  }catch(e){state='menu';showMenu();const node=UI.querySelector('.resume-hint');if(node)node.textContent='无法恢复这份对局，请重置进度后重新开始。'}}
 function showEndRunConfirm(){if(!P||!['shop','levelup','chests','pause'].includes(state)||UI.querySelector('.reset-overlay'))return;const screen=UI.querySelector('.screen');screen.insertAdjacentHTML('beforeend','<div class="reset-overlay run-end-overlay"><section class="reset-dialog" role="dialog" aria-modal="true" aria-labelledby="end-run-title" aria-describedby="end-run-description"><h2 id="end-run-title">结束本局？</h2><p id="end-run-description">本局会立即按失败结算，无法继续；已到达的角色最高波数会保留。</p><div class="reset-actions"><button type="button" class="vbtn b" data-a="cancelEndRun">取消</button><button type="button" class="vbtn r" data-a="confirmEndRun">结束并结算失败</button></div></section></div>');for(const child of screen.children)if(!child.classList.contains('run-end-overlay'))child.inert=true;UI.querySelector('[data-a=cancelEndRun]').focus()}
@@ -1220,7 +1245,7 @@ const ACT={
  hero(d){showHeroes(+d.i)},confirmHero(){if(pickHero)showWeaponPick(pickHero)},
  wpick(d){if(canUseWeapon(pickHero,d.id))beginRun(pickHero,d.id)},
  openAllChests(){openAllChests()},chestContinue(){if(!chestResults)return;chestResults=null;afterCrates()},
- up(d){const o=upOpts[+d.i];P.st[o.k]+=o.v;if(o.k==='maxHp')P.hp+=o.v;pendingLv--;snd('pickup',.5,1.3);if(pendingLv>0)showUpgrade();else openShop()},
+ up(d){const o=upOpts[+d.i];P.st[o.k]+=o.v;if(o.k==='maxHp')P.hp=Math.min(maxHp(),P.hp+o.v);pendingLv--;snd('pickup',.5,1.3);if(pendingLv>0)showUpgrade();else openShop()},
  buy(d){buy(+d.i)},merge(d){mergeOwned(+d.i)},lock(d){const s=shop.s[+d.i];if(s){s.lock=!s.lock;shop.notice=s.lock?'已锁定商品，刷新时保留':'已解除锁定';renderShop()}},
  sell(d){const i=+d.i,w=P.weapons[i];if(!w)return;const gain=sellPrice(w);P.gold+=gain;P.weapons.splice(i,1);shop.notice='已回收 '+WD[w.id].n+'，获得 '+gain+' 材料'+(P.weapons.length?'':'；无武器时开局免费配发适用武器');snd('pickup',.4,1);renderShop()},
  reroll(){const c=rerollCost();if(P.gold<c){shopMessage('材料不足，无法刷新');snd('click',.3,.7);return}P.gold-=c;shop.rr++;shop.s=shop.s.map(s=>s&&s.lock?s:genSlot());shop.notice='商店已刷新，锁定商品会保留';renderShop()},
@@ -1229,7 +1254,7 @@ const ACT={
 let pickHero=null;
 UI.addEventListener('click',e=>{const action=e.target.closest('[data-a]'),target=e.target.closest('[data-tip]'),isTouch=e.pointerType==='touch'||lastPointerTouch;lastPointerTouch=false;const explicit=e.target.closest('.vbtn[data-a],button[data-a]');if(isTouch&&target&&!explicit){const same=tipPinned&&inspectedElement===target;if(!same){hideEquipmentTip();tipPinned=true;showEquipmentTip(target.dataset.tip,e,target);return}if(!action||action!==target){hideEquipmentTip();return}hideEquipmentTip()}else if(tipPinned&&!target)hideEquipmentTip();if(!action)return;initAudio();snd('click',.4,1);if(ACT[action.dataset.a])ACT[action.dataset.a](action.dataset)});
 UI.addEventListener('keydown',e=>{const overlay=UI.querySelector('.reset-overlay');if(overlay&&e.key==='Tab'){const buttons=overlay.querySelectorAll('button');if(e.shiftKey&&document.activeElement===buttons[0]){e.preventDefault();buttons[buttons.length-1].focus()}else if(!e.shiftKey&&document.activeElement===buttons[buttons.length-1]){e.preventDefault();buttons[0].focus()}return}if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-a]:not(button)')){e.preventDefault();e.target.click()}});
-addEventListener('keydown',e=>{if(!orientationNotice.hidden)return;const k=e.key.toLowerCase();if(UI.querySelector('.reset-overlay')){if(k==='escape'){e.preventDefault();UI.querySelector('.run-end-overlay')?closeEndRunConfirm():cancelReset()}return}if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();keys[k]=true;initAudio();
+addEventListener('keydown',e=>{if(!orientationNotice.hidden)return;const k=e.key.toLowerCase();if(UI.querySelector('.reset-overlay')){if(k==='escape'){e.preventDefault();UI.querySelector('.run-end-overlay')?closeEndRunConfirm():cancelReset()}return}if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();keys[k]=true;initAudio();if(k===' '&&!e.repeat&&state==='wave'&&!e.target.closest?.('input,textarea,select,button'))activateDash();
  if(k==='p'||k==='escape'){if(state==='pause')ACT.resume();else showPause()}if(k==='m'){bgmOn=!bgmOn;if(musicBus)musicBus.gain.value=bgmOn?1:0}});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;showPause()});
@@ -1254,6 +1279,8 @@ function updateOrientation(){
 }
 $('#orientation-continue').addEventListener('click',()=>{portraitDismissed=true;updateOrientation()});
 mobilePause.addEventListener('click',()=>{joy=null;showPause()});
+mobileDash.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();initAudio();activateDash()});
+mobileDash.addEventListener('click',e=>{if(e.detail!==0)return;e.stopPropagation();initAudio();activateDash()});
 addEventListener('resize',updateOrientation);
 if(screen.orientation)screen.orientation.addEventListener('change',()=>{fit();updateOrientation()});
 
